@@ -1,0 +1,975 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DistroKu — Sistem Informasi Penjualan Distro (HTML Demo)</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --sidebar: #111827;
+      --sidebar-hover: #1f2937;
+      --primary: #0f766e;
+      --primary-dark: #0d5e58;
+      --primary-soft: #ccfbf1;
+      --accent: #f59e0b;
+      --danger: #dc2626;
+      --danger-soft: #fee2e2;
+      --success: #15803d;
+      --success-soft: #dcfce7;
+      --warning-soft: #fef3c7;
+      --info: #1d4ed8;
+      --info-soft: #dbeafe;
+      --text: #111827;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --radius: 10px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.08), 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); font-size: 14px; line-height: 1.5; }
+    button, input, select, textarea { font-family: inherit; }
+
+    /* Login */
+    .login-wrap { min-height: 100vh; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #0f172a 0%, #115e59 100%); padding: 20px; }
+    .login-card { background: #fff; width: 100%; max-width: 430px; border-radius: 14px; padding: 32px 30px; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25); }
+    .brand-logo { width: 46px; height: 46px; border-radius: 10px; background: var(--primary); color: #fff; font-weight: 800; display: flex; align-items: center; justify-content: center; font-size: 18px; }
+    .login-header { text-align: center; margin-bottom: 20px; }
+    .login-header .brand-logo { margin: 0 auto 10px; }
+    .login-header h1 { margin: 0; font-size: 22px; }
+    .login-header p { margin: 4px 0 0; color: var(--muted); font-size: 13px; }
+    .demo-box { margin-top: 16px; padding: 12px 14px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; font-size: 12px; color: #334155; }
+    .demo-btns { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+
+    /* App Shell */
+    .app-shell { display: flex; min-height: 100vh; }
+    .sidebar { width: 245px; background: var(--sidebar); color: #e5e7eb; display: flex; flex-direction: column; flex-shrink: 0; position: sticky; top: 0; height: 100vh; overflow-y: auto; }
+    .sidebar-brand { padding: 18px 16px; border-bottom: 1px solid #1f2937; display: flex; align-items: center; gap: 10px; }
+    .sidebar-brand .brand-logo { width: 34px; height: 34px; font-size: 14px; border-radius: 8px; }
+    .brand-text strong { display: block; color: #fff; font-size: 15px; }
+    .brand-text span { display: block; font-size: 11px; color: #9ca3af; }
+    .sidebar-nav { padding: 12px 10px; flex: 1; }
+    .nav-section { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; color: #6b7280; padding: 10px 10px 5px; }
+    .nav-link { width: 100%; border: none; background: transparent; cursor: pointer; display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 8px; color: #d1d5db; font-weight: 500; font-size: 13.5px; margin-bottom: 2px; text-align: left; }
+    .nav-link:hover { background: var(--sidebar-hover); color: #fff; }
+    .nav-link.active { background: var(--primary); color: #fff; font-weight: 600; }
+    .nav-dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; opacity: 0.75; }
+    .sidebar-footer { padding: 14px 16px; border-top: 1px solid #1f2937; font-size: 12px; color: #9ca3af; }
+
+    .main-area { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+    .topbar { height: 60px; background: var(--surface); border-bottom: 1px solid var(--border); padding: 0 22px; display: flex; align-items: center; justify-content: space-between; gap: 12px; position: sticky; top: 0; z-index: 10; }
+    .topbar h1 { font-size: 17px; margin: 0; font-weight: 700; }
+    .topbar-user { display: flex; align-items: center; gap: 10px; }
+    .user-meta { text-align: right; line-height: 1.25; }
+    .user-meta strong { display: block; font-size: 13px; }
+    .user-meta span { font-size: 11px; color: var(--muted); }
+    .content { padding: 20px 22px; flex: 1; max-width: 1280px; width: 100%; }
+
+    /* Cards & Grids */
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px 20px; box-shadow: var(--shadow); margin-bottom: 16px; }
+    .card-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
+    .card-title { font-size: 15px; font-weight: 700; margin: 0; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 16px; }
+    .kpi-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 15px 17px; box-shadow: var(--shadow); }
+    .kpi-label { font-size: 12px; color: var(--muted); font-weight: 600; margin-bottom: 5px; }
+    .kpi-value { font-size: 21px; font-weight: 800; color: var(--text); }
+    .kpi-sub { font-size: 11px; color: var(--muted); margin-top: 3px; }
+    .grid-2 { display: grid; grid-template-columns: 1.45fr 1fr; gap: 16px; }
+
+    /* Tables */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { padding: 9px 11px; text-align: left; border-bottom: 1px solid var(--border); font-size: 13px; vertical-align: middle; }
+    th { background: #f9fafb; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px; color: #374151; }
+    tbody tr:hover { background: #f9fafb; }
+    td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+    .actions { display: flex; gap: 5px; flex-wrap: nowrap; }
+
+    /* Forms & Buttons */
+    .form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .form-group { margin-bottom: 11px; }
+    .form-group.full { grid-column: 1 / -1; }
+    label { display: block; font-size: 12px; font-weight: 600; color: #374151; margin-bottom: 4px; }
+    input[type="text"], input[type="email"], input[type="password"], input[type="number"], input[type="date"], select, textarea {
+      width: 100%; padding: 8px 10px; border: 1px solid #d1d5db; border-radius: 7px; font-size: 13px; color: var(--text); background: #fff;
+    }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.14); }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 5px; padding: 8px 13px; border-radius: 7px; border: 1px solid transparent; font-size: 13px; font-weight: 600; cursor: pointer; }
+    .btn-sm { padding: 4px 9px; font-size: 12px; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-secondary { background: #fff; color: #374151; border-color: #d1d5db; }
+    .btn-secondary:hover { background: #f3f4f6; }
+    .btn-warning { background: var(--accent); color: #111827; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-block { width: 100%; }
+
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+    .badge-primary { background: var(--primary-soft); color: var(--primary-dark); }
+    .badge-success { background: var(--success-soft); color: var(--success); }
+    .badge-warning { background: var(--warning-soft); color: #92400e; }
+    .badge-danger { background: var(--danger-soft); color: var(--danger); }
+    .badge-info { background: var(--info-soft); color: var(--info); }
+    .badge-neutral { background: #f3f4f6; color: #374151; }
+
+    .filter-bar { display: flex; gap: 10px; flex-wrap: wrap; align-items: end; margin-bottom: 12px; }
+    .filter-bar .form-group { margin-bottom: 0; min-width: 170px; }
+    .alert { padding: 10px 14px; border-radius: 8px; margin-bottom: 14px; font-size: 13px; font-weight: 500; border: 1px solid transparent; }
+    .alert-success { background: var(--success-soft); color: var(--success); border-color: #86efac; }
+    .alert-danger { background: var(--danger-soft); color: var(--danger); border-color: #fca5a5; }
+    .switch-check { width: 17px; height: 17px; accent-color: var(--primary); cursor: pointer; }
+    .text-muted { color: var(--muted); }
+    .hidden { display: none !important; }
+    .perm-cell { text-align: center !important; width: 95px; }
+
+    /* Receipt Modal */
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); display: flex; align-items: center; justify-content: center; z-index: 50; padding: 16px; }
+    .receipt { background: #fff; width: 100%; max-width: 340px; border-radius: 10px; padding: 20px; font-family: 'Courier New', monospace; font-size: 12px; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3); }
+    .receipt-line { border-top: 1px dashed #475569; margin: 8px 0; }
+
+    @media (max-width: 900px) {
+      .kpi-grid, .grid-2, .form-grid { grid-template-columns: 1fr; }
+      .sidebar { width: 190px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- LOGIN VIEW -->
+  <div id="login-view" class="login-wrap">
+    <div class="login-card">
+      <div class="login-header">
+        <div class="brand-logo">DK</div>
+        <h1>DistroKu</h1>
+        <p>Sistem Informasi Penjualan Distro (Versi HTML Interaktif)</p>
+      </div>
+      <div id="login-error" class="alert alert-danger hidden"></div>
+      <form onsubmit="handleLogin(event)">
+        <div class="form-group">
+          <label>Username</label>
+          <input type="text" id="login-username" placeholder="Masukkan username" required />
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" id="login-password" placeholder="Masukkan password" required />
+        </div>
+        <button type="submit" class="btn btn-primary btn-block" style="margin-top:6px;">Masuk ke Aplikasi</button>
+      </form>
+      <div class="demo-box">
+        <strong>Akun Demo (Klik untuk isi cepat):</strong>
+        <div style="margin-top:4px;">Admin: <code>admin</code> / <code>admin123</code> | Kasir: <code>kasir</code> / <code>kasir123</code> | Gudang: <code>gudang</code> / <code>gudang123</code></div>
+        <div class="demo-btns">
+          <button type="button" class="btn btn-secondary btn-sm" onclick="quickLogin('admin','admin123')">Admin</button>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="quickLogin('kasir','kasir123')">Kasir</button>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="quickLogin('gudang','gudang123')">Gudang</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- APP VIEW -->
+  <div id="app-view" class="app-shell hidden">
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-logo">DK</div>
+        <div class="brand-text">
+          <strong>DistroKu</strong>
+          <span>Penjualan Distro &amp; RBAC</span>
+        </div>
+      </div>
+      <nav class="sidebar-nav" id="sidebar-nav"></nav>
+      <div class="sidebar-footer">
+        <div><strong style="color:#fff;">Wildan Hamdi Ali</strong></div>
+        <div>NIM: 231011400729</div>
+        <button type="button" class="btn btn-secondary btn-sm" style="margin-top:10px;width:100%;" onclick="resetDemoData()">Reset Data Demo</button>
+      </div>
+    </aside>
+
+    <div class="main-area">
+      <header class="topbar">
+        <h1 id="page-title">Dashboard</h1>
+        <div class="topbar-user">
+          <div class="user-meta">
+            <strong id="topbar-name">-</strong>
+            <span>Role: <span class="badge badge-primary" id="topbar-role">-</span></span>
+          </div>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="logout()">Logout</button>
+        </div>
+      </header>
+      <main class="content">
+        <div id="flash-area"></div>
+        <div id="view-container"></div>
+      </main>
+    </div>
+  </div>
+
+  <!-- RECEIPT MODAL -->
+  <div id="receipt-modal" class="modal-backdrop hidden" onclick="if(event.target===this) closeReceipt()">
+    <div class="receipt" id="receipt-content"></div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'distroku_html_state_v1';
+
+    function defaultState() {
+      return {
+        roles: [
+          { id: 1, slug: 'admin',  name: 'Admin',  description: 'Akses penuh seluruh modul termasuk manajemen user dan konfigurasi RBAC.', is_system: true },
+          { id: 2, slug: 'kasir',  name: 'Kasir',  description: 'Mengelola transaksi penjualan (POS), pelanggan, dan melihat daftar produk.', is_system: true },
+          { id: 3, slug: 'gudang', name: 'Gudang', description: 'Mengelola stok produk, kategori produk, dan laporan persediaan.', is_system: true }
+        ],
+        permissions: [
+          { id: 1,  code: 'dashboard.view',   module: 'Dashboard', label: 'Lihat Dashboard' },
+          { id: 2,  code: 'produk.view',      module: 'Produk',    label: 'Lihat Produk' },
+          { id: 3,  code: 'produk.create',    module: 'Produk',    label: 'Tambah Produk' },
+          { id: 4,  code: 'produk.update',    module: 'Produk',    label: 'Edit Produk' },
+          { id: 5,  code: 'produk.delete',    module: 'Produk',    label: 'Hapus Produk' },
+          { id: 6,  code: 'kategori.view',    module: 'Kategori',  label: 'Lihat Kategori' },
+          { id: 7,  code: 'kategori.create',  module: 'Kategori',  label: 'Tambah Kategori' },
+          { id: 8,  code: 'kategori.update',  module: 'Kategori',  label: 'Edit Kategori' },
+          { id: 9,  code: 'kategori.delete',  module: 'Kategori',  label: 'Hapus Kategori' },
+          { id: 10, code: 'pelanggan.view',   module: 'Pelanggan', label: 'Lihat Pelanggan' },
+          { id: 11, code: 'pelanggan.create', module: 'Pelanggan', label: 'Tambah Pelanggan' },
+          { id: 12, code: 'pelanggan.update', module: 'Pelanggan', label: 'Edit Pelanggan' },
+          { id: 13, code: 'pelanggan.delete', module: 'Pelanggan', label: 'Hapus Pelanggan' },
+          { id: 14, code: 'transaksi.view',   module: 'Transaksi', label: 'Lihat Transaksi' },
+          { id: 15, code: 'transaksi.create', module: 'Transaksi', label: 'Buat Transaksi (POS)' },
+          { id: 16, code: 'transaksi.update', module: 'Transaksi', label: 'Ubah Status Transaksi' },
+          { id: 17, code: 'transaksi.delete', module: 'Transaksi', label: 'Hapus Transaksi' },
+          { id: 18, code: 'laporan.view',     module: 'Laporan',   label: 'Lihat & Export Laporan' },
+          { id: 19, code: 'users.manage',     module: 'Sistem',    label: 'Kelola Pengguna (CRUD)' },
+          { id: 20, code: 'rbac.manage',      module: 'Sistem',    label: 'Kelola Role & RBAC' }
+        ],
+        rolePermissions: {
+          1: [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20],
+          2: [1,2,10,11,12,13,14,15,16],
+          3: [1,2,3,4,5,6,7,8,9,18]
+        },
+        users: [
+          { id: 1, role_id: 1, name: 'Wildan Hamdi Ali', username: 'admin',  email: 'admin@distroku.id',  password: 'admin123',  is_active: true },
+          { id: 2, role_id: 2, name: 'Rina Kartika',     username: 'kasir',  email: 'kasir@distroku.id',  password: 'kasir123',  is_active: true },
+          { id: 3, role_id: 3, name: 'Bima Pratama',     username: 'gudang', email: 'gudang@distroku.id', password: 'gudang123', is_active: true }
+        ],
+        categories: [
+          { id: 1, code: 'KTS', name: 'Kaos / T-Shirt', description: 'Kaos katun combed 24s & 30s desain streetwear' },
+          { id: 2, code: 'HDD', name: 'Hoodie & Sweater', description: 'Hoodie fleece tebal dan crewneck distro' },
+          { id: 3, code: 'KJM', name: 'Kemeja Flanel', description: 'Kemeja lengan panjang motif flanel & oxford' },
+          { id: 4, code: 'CLN', name: 'Celana Cargo & Chino', description: 'Celana harian bahan twill & ripstop' },
+          { id: 5, code: 'AKS', name: 'Aksesoris', description: 'Topi dad hat, totebag kanvas, dan dompet' }
+        ],
+        products: [
+          { id: 1, category_id: 1, sku: 'DK-KTS-001', name: 'Kaos Heavyweight Oversize No.01', size: 'L', color: 'Hitam', buy_price: 65000, sell_price: 129000, stock: 42, description: 'Cotton combed 24s potongan boxy fit' },
+          { id: 2, category_id: 1, sku: 'DK-KTS-002', name: 'Kaos Graphic Urban Dusk', size: 'M', color: 'Putih', buy_price: 60000, sell_price: 119000, stock: 35, description: 'Sablon plastisol tahan cuci' },
+          { id: 3, category_id: 2, sku: 'DK-HDD-001', name: 'Hoodie Boxy Fleece Midnight', size: 'XL', color: 'Abu Tua', buy_price: 145000, sell_price: 279000, stock: 18, description: 'Cotton fleece 330gsm hangat & lembut' },
+          { id: 4, category_id: 2, sku: 'DK-HDD-002', name: 'Crewneck Essential Olive', size: 'L', color: 'Olive', buy_price: 120000, sell_price: 229000, stock: 7, description: 'Sweater tanpa kupluk bordir minimalis' },
+          { id: 5, category_id: 3, sku: 'DK-KJM-001', name: 'Kemeja Flanel Tartan Navy', size: 'L', color: 'Navy', buy_price: 95000, sell_price: 185000, stock: 22, description: 'Flanel katun lembut lengan panjang' },
+          { id: 6, category_id: 4, sku: 'DK-CLN-001', name: 'Celana Cargo Ripstop Sand', size: '32', color: 'Khaki', buy_price: 110000, sell_price: 219000, stock: 15, description: '6 saku aktif, jahitan bartack kuat' },
+          { id: 7, category_id: 4, sku: 'DK-CLN-002', name: 'Celana Chino Slim Stretch', size: '30', color: 'Hitam', buy_price: 105000, sell_price: 199000, stock: 5, description: 'Bahan cotton twill stretch nyaman' },
+          { id: 8, category_id: 5, sku: 'DK-AKS-001', name: 'Topi Dad Hat Corduroy', size: 'All Size', color: 'Hijau Botol', buy_price: 40000, sell_price: 89000, stock: 28, description: 'Strap belakang gesper besi' }
+        ],
+        customers: [
+          { id: 1, name: 'Pelanggan Umum', phone: '-', email: '', address: 'Transaksi walk-in tanpa member', member_type: 'Reguler' },
+          { id: 2, name: 'Dimas Saputra', phone: '081280001122', email: 'dimas@email.com', address: 'Jl. Surya Kencana No. 14, Pamulang', member_type: 'VIP' },
+          { id: 3, name: 'Nadia Putri', phone: '081390004455', email: 'nadia@email.com', address: 'Perum Villa Dago Blok C2, Tangsel', member_type: 'Member' },
+          { id: 4, name: 'Fajar Nugroho', phone: '085611223344', email: 'fajar@email.com', address: 'Jl. Pajajaran No. 88, Bogor', member_type: 'Member' }
+        ],
+        sales: [
+          { id: 1, invoice_no: 'INV-20261215-001', sale_date: '2026-12-15 11:20', customer_id: 2, user_id: 2, subtotal: 537000, discount: 25000, total: 512000, paid_amount: 550000, change_amount: 38000, payment_method: 'Tunai', status: 'Selesai', items: [{ product_id: 1, qty: 2, unit_price: 129000 }, { product_id: 3, qty: 1, unit_price: 279000 }] },
+          { id: 2, invoice_no: 'INV-20261216-002', sale_date: '2026-12-16 14:45', customer_id: 3, user_id: 2, subtotal: 318000, discount: 0, total: 318000, paid_amount: 318000, change_amount: 0, payment_method: 'QRIS', status: 'Selesai', items: [{ product_id: 2, qty: 1, unit_price: 119000 }, { product_id: 7, qty: 1, unit_price: 199000 }] },
+          { id: 3, invoice_no: 'INV-20261216-003', sale_date: '2026-12-16 18:10', customer_id: 1, user_id: 2, subtotal: 279000, discount: 0, total: 279000, paid_amount: 300000, change_amount: 21000, payment_method: 'Tunai', status: 'Selesai', items: [{ product_id: 3, qty: 1, unit_price: 279000 }] },
+          { id: 4, invoice_no: 'INV-20261217-004', sale_date: '2026-12-17 10:05', customer_id: 4, user_id: 1, subtotal: 384000, discount: 10000, total: 374000, paid_amount: 374000, change_amount: 0, payment_method: 'Transfer', status: 'Pending', items: [{ product_id: 5, qty: 1, unit_price: 185000 }, { product_id: 7, qty: 1, unit_price: 199000 }] }
+        ]
+      };
+    }
+
+    let state = loadState();
+    let currentUser = null;
+    let currentView = 'dashboard';
+    let posRows = [{ product_id: '', qty: 1 }];
+    let editState = { produk: null, kategori: null, pelanggan: null, user: null };
+    let prodFilter = { q: '', category_id: 0 };
+    let reportFilter = { from: '2026-12-01', to: '2026-12-31' };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : defaultState();
+      } catch {
+        return defaultState();
+      }
+    }
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+    }
+    function resetDemoData() {
+      if (!confirm('Kembalikan seluruh data ke kondisi awal?')) return;
+      state = defaultState();
+      saveState();
+      flash('success', 'Data demo berhasil di-reset.');
+      renderApp();
+    }
+
+    const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+    const rp = (n) => 'Rp ' + Math.round(Number(n) || 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+    const nextId = (arr) => arr.length ? Math.max(...arr.map(x => x.id)) + 1 : 1;
+    const roleById = (id) => state.roles.find(r => r.id === Number(id)) || { name: '-', slug: '' };
+    const catById = (id) => state.categories.find(c => c.id === Number(id)) || { name: '-' };
+    const prodById = (id) => state.products.find(p => p.id === Number(id));
+    const custById = (id) => state.customers.find(c => c.id === Number(id)) || { name: 'Pelanggan Umum', member_type: 'Reguler' };
+    const userById = (id) => state.users.find(u => u.id === Number(id)) || { name: '-' };
+
+    function hasPerm(code) {
+      if (!currentUser) return false;
+      const p = state.permissions.find(x => x.code === code);
+      if (!p) return false;
+      const list = state.rolePermissions[currentUser.role_id] || [];
+      return list.includes(p.id);
+    }
+
+    function flash(type, msg) {
+      const area = document.getElementById('flash-area');
+      area.innerHTML = `<div class="alert alert-${type}">${esc(msg)}</div>`;
+      setTimeout(() => { if (area) area.innerHTML = ''; }, 3800);
+    }
+
+    function quickLogin(u, p) {
+      document.getElementById('login-username').value = u;
+      document.getElementById('login-password').value = p;
+      login(u, p);
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      login(document.getElementById('login-username').value.trim(), document.getElementById('login-password').value);
+    }
+
+    function login(username, password) {
+      const user = state.users.find(u => u.username === username && u.password === password && u.is_active);
+      const errEl = document.getElementById('login-error');
+      if (!user) {
+        errEl.textContent = 'Username atau password salah, atau akun tidak aktif.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+      errEl.classList.add('hidden');
+      currentUser = user;
+      currentView = 'dashboard';
+      document.getElementById('login-view').classList.add('hidden');
+      document.getElementById('app-view').classList.remove('hidden');
+      renderApp();
+    }
+
+    function logout() {
+      currentUser = null;
+      document.getElementById('app-view').classList.add('hidden');
+      document.getElementById('login-view').classList.remove('hidden');
+    }
+
+    function navigate(view) {
+      currentView = view;
+      renderApp();
+    }
+
+    function renderSidebar() {
+      const items = [
+        { section: 'Utama', key: 'dashboard', label: 'Dashboard', perm: 'dashboard.view' },
+        { section: 'Operasional', key: 'produk', label: 'Produk Distro', perm: 'produk.view' },
+        { section: 'Operasional', key: 'kategori', label: 'Kategori Produk', perm: 'kategori.view' },
+        { section: 'Operasional', key: 'pelanggan', label: 'Pelanggan', perm: 'pelanggan.view' },
+        { section: 'Operasional', key: 'transaksi', label: 'Transaksi / POS', perm: 'transaksi.view' },
+        { section: 'Analitik', key: 'laporan', label: 'Laporan Penjualan', perm: 'laporan.view' },
+        { section: 'Sistem & Akses', key: 'users', label: 'Manajemen User', perm: 'users.manage' },
+        { section: 'Sistem & Akses', key: 'rbac', label: 'Kelola RBAC', perm: 'rbac.manage' }
+      ];
+      let html = '';
+      let lastSec = '';
+      items.forEach(it => {
+        if (!hasPerm(it.perm)) return;
+        if (it.section !== lastSec) {
+          html += `<div class="nav-section">${it.section}</div>`;
+          lastSec = it.section;
+        }
+        html += `<button class="nav-link ${currentView === it.key ? 'active' : ''}" onclick="navigate('${it.key}')"><span class="nav-dot"></span>${it.label}</button>`;
+      });
+      document.getElementById('sidebar-nav').innerHTML = html;
+    }
+
+    function renderApp() {
+      const role = roleById(currentUser.role_id);
+      document.getElementById('topbar-name').textContent = currentUser.name;
+      document.getElementById('topbar-role').textContent = role.name;
+      renderSidebar();
+
+      const titles = {
+        dashboard: 'Dashboard Utama',
+        produk: 'Manajemen Produk Distro',
+        kategori: 'Manajemen Kategori Produk',
+        pelanggan: 'Manajemen Pelanggan & Member',
+        transaksi: 'Transaksi Penjualan (POS)',
+        laporan: 'Laporan Penjualan',
+        users: 'Manajemen Pengguna',
+        rbac: 'Pengelolaan RBAC (Role-Based Access Control)'
+      };
+      document.getElementById('page-title').textContent = titles[currentView] || 'Dashboard';
+
+      const container = document.getElementById('view-container');
+      if (currentView === 'dashboard') container.innerHTML = hasPerm('dashboard.view') ? viewDashboard() : viewForbidden('dashboard.view');
+      else if (currentView === 'produk') container.innerHTML = hasPerm('produk.view') ? viewProduk() : viewForbidden('produk.view');
+      else if (currentView === 'kategori') container.innerHTML = hasPerm('kategori.view') ? viewKategori() : viewForbidden('kategori.view');
+      else if (currentView === 'pelanggan') container.innerHTML = hasPerm('pelanggan.view') ? viewPelanggan() : viewForbidden('pelanggan.view');
+      else if (currentView === 'transaksi') container.innerHTML = hasPerm('transaksi.view') ? viewTransaksi() : viewForbidden('transaksi.view');
+      else if (currentView === 'laporan') container.innerHTML = hasPerm('laporan.view') ? viewLaporan() : viewForbidden('laporan.view');
+      else if (currentView === 'users') container.innerHTML = hasPerm('users.manage') ? viewUsers() : viewForbidden('users.manage');
+      else if (currentView === 'rbac') container.innerHTML = hasPerm('rbac.manage') ? viewRbac() : viewForbidden('rbac.manage');
+    }
+
+    function viewForbidden(perm) {
+      return `<div class="card" style="text-align:center;padding:42px 20px;">
+        <span class="badge badge-danger" style="margin-bottom:10px;">403 FORBIDDEN</span>
+        <h2>Akses Ditolak</h2>
+        <p class="text-muted">Role <strong>${esc(roleById(currentUser.role_id).name)}</strong> tidak memiliki izin <code>${esc(perm)}</code>.</p>
+        <button class="btn btn-primary" onclick="navigate('dashboard')">Kembali ke Dashboard</button>
+      </div>`;
+    }
+
+    function viewDashboard() {
+      const doneSales = state.sales.filter(s => s.status === 'Selesai');
+      const revenue = doneSales.reduce((a, b) => a + Number(b.total), 0);
+      const totalStock = state.products.reduce((a, b) => a + Number(b.stock), 0);
+      const lowStock = state.products.filter(p => p.stock <= 10).sort((a, b) => a.stock - b.stock);
+      const recent = [...state.sales].reverse().slice(0, 5);
+
+      return `
+        <div class="kpi-grid">
+          <div class="kpi-card"><div class="kpi-label">Total Pendapatan</div><div class="kpi-value">${rp(revenue)}</div><div class="kpi-sub">${doneSales.length} transaksi selesai</div></div>
+          <div class="kpi-card"><div class="kpi-label">Total Produk</div><div class="kpi-value">${state.products.length} SKU</div><div class="kpi-sub">${totalStock} unit tersedia</div></div>
+          <div class="kpi-card"><div class="kpi-label">Pelanggan Terdaftar</div><div class="kpi-value">${state.customers.length}</div><div class="kpi-sub">Reguler, Member &amp; VIP</div></div>
+          <div class="kpi-card"><div class="kpi-label">Peringatan Stok Menipis</div><div class="kpi-value" style="color:${lowStock.length ? '#dc2626' : '#15803d'}">${lowStock.length} Item</div><div class="kpi-sub">Stok &le; 10 unit</div></div>
+        </div>
+        <div class="grid-2">
+          <section class="card">
+            <div class="card-header"><h2 class="card-title">Transaksi Penjualan Terbaru</h2>${hasPerm('transaksi.view') ? `<button class="btn btn-secondary btn-sm" onclick="navigate('transaksi')">Lihat Semua</button>` : ''}</div>
+            <div class="table-wrap"><table>
+              <thead><tr><th>No. Invoice</th><th>Pelanggan</th><th>Pembayaran</th><th class="num">Total</th><th>Status</th></tr></thead>
+              <tbody>${recent.map(s => `<tr>
+                <td><strong>${esc(s.invoice_no)}</strong><br><small class="text-muted">${esc(s.sale_date)}</small></td>
+                <td>${esc(custById(s.customer_id).name)}</td>
+                <td>${esc(s.payment_method)}</td>
+                <td class="num">${rp(s.total)}</td>
+                <td><span class="badge ${s.status==='Selesai'?'badge-success':(s.status==='Pending'?'badge-warning':'badge-danger')}">${esc(s.status)}</span></td>
+              </tr>`).join('')}</tbody>
+            </table></div>
+          </section>
+          <section class="card">
+            <div class="card-header"><h2 class="card-title">Stok Perlu Restock (&le; 10)</h2>${hasPerm('produk.view') ? `<button class="btn btn-secondary btn-sm" onclick="navigate('produk')">Kelola</button>` : ''}</div>
+            <div class="table-wrap"><table>
+              <thead><tr><th>Produk</th><th>Ukuran</th><th class="num">Stok</th></tr></thead>
+              <tbody>${lowStock.length ? lowStock.map(p => `<tr>
+                <td><strong>${esc(p.name)}</strong><br><small class="text-muted">${esc(p.sku)} &bull; ${esc(catById(p.category_id).name)}</small></td>
+                <td>${esc(p.size)}</td>
+                <td class="num"><span class="badge badge-danger">${p.stock} pcs</span></td>
+              </tr>`).join('') : '<tr><td colspan="3" class="text-muted">Semua stok aman.</td></tr>'}</tbody>
+            </table></div>
+          </section>
+        </div>`;
+    }
+
+    function viewProduk() {
+      const ep = editState.produk ? prodById(editState.produk) : null;
+      const canCreate = hasPerm('produk.create');
+      const canUpdate = hasPerm('produk.update');
+      const canDelete = hasPerm('produk.delete');
+
+      const filtered = state.products.filter(p => {
+        const q = prodFilter.q.toLowerCase();
+        const okQ = !q || p.name.toLowerCase().includes(q) || p.sku.toLowerCase().includes(q) || p.color.toLowerCase().includes(q);
+        const okC = !prodFilter.category_id || Number(p.category_id) === Number(prodFilter.category_id);
+        return okQ && okC;
+      });
+
+      const formHtml = (canCreate || (ep && canUpdate)) ? `
+        <section class="card">
+          <div class="card-header">
+            <h2 class="card-title">${ep ? 'Edit Produk: ' + esc(ep.name) : 'Tambah Produk Baru'}</h2>
+            ${ep ? `<button class="btn btn-secondary btn-sm" onclick="editState.produk=null;renderApp()">Batal Edit</button>` : ''}
+          </div>
+          <form onsubmit="saveProduk(event)">
+            <div class="form-grid">
+              <div class="form-group"><label>Kode SKU *</label><input type="text" id="p-sku" value="${esc(ep?.sku || '')}" placeholder="DK-KTS-003" required></div>
+              <div class="form-group"><label>Kategori *</label><select id="p-cat" required>${state.categories.map(c => `<option value="${c.id}" ${ep && Number(ep.category_id)===c.id?'selected':''}>${esc(c.name)}</option>`).join('')}</select></div>
+              <div class="form-group"><label>Nama Produk *</label><input type="text" id="p-name" value="${esc(ep?.name || '')}" required></div>
+              <div class="form-group"><label>Ukuran</label><input type="text" id="p-size" value="${esc(ep?.size || 'L')}"></div>
+              <div class="form-group"><label>Warna</label><input type="text" id="p-color" value="${esc(ep?.color || 'Hitam')}"></div>
+              <div class="form-group"><label>Stok (pcs)</label><input type="number" id="p-stock" min="0" value="${ep ? ep.stock : 0}" required></div>
+              <div class="form-group"><label>Harga Beli (Rp)</label><input type="number" id="p-buy" min="0" value="${ep ? ep.buy_price : 0}" required></div>
+              <div class="form-group"><label>Harga Jual (Rp)</label><input type="number" id="p-sell" min="0" value="${ep ? ep.sell_price : 0}" required></div>
+              <div class="form-group full"><label>Deskripsi</label><input type="text" id="p-desc" value="${esc(ep?.description || '')}"></div>
+            </div>
+            <button type="submit" class="btn btn-primary">${ep ? 'Simpan Perubahan' : 'Tambah Produk'}</button>
+          </form>
+        </section>` : '';
+
+      return `${formHtml}
+        <section class="card">
+          <div class="card-header"><h2 class="card-title">Daftar Produk (${filtered.length} Item)</h2></div>
+          <div class="filter-bar">
+            <div class="form-group"><label>Cari SKU / Nama / Warna</label><input type="text" value="${esc(prodFilter.q)}" oninput="prodFilter.q=this.value;renderApp()" placeholder="Kata kunci..."></div>
+            <div class="form-group"><label>Filter Kategori</label><select onchange="prodFilter.category_id=Number(this.value);renderApp()">
+              <option value="0">Semua Kategori</option>
+              ${state.categories.map(c => `<option value="${c.id}" ${prodFilter.category_id===c.id?'selected':''}>${esc(c.name)}</option>`).join('')}
+            </select></div>
+          </div>
+          <div class="table-wrap"><table>
+            <thead><tr><th>SKU</th><th>Produk</th><th>Kategori</th><th>Ukuran / Warna</th><th class="num">Harga Jual</th><th class="num">Stok</th>${(canUpdate||canDelete)?'<th>Aksi</th>':''}</tr></thead>
+            <tbody>${filtered.map(p => `<tr>
+              <td><code>${esc(p.sku)}</code></td>
+              <td><strong>${esc(p.name)}</strong><br><small class="text-muted">${esc(p.description)}</small></td>
+              <td>${esc(catById(p.category_id).name)}</td>
+              <td>${esc(p.size)} &bull; ${esc(p.color)}</td>
+              <td class="num">${rp(p.sell_price)}</td>
+              <td class="num"><span class="badge ${p.stock<=10?'badge-danger':'badge-success'}">${p.stock} pcs</span></td>
+              ${(canUpdate||canDelete)?`<td><div class="actions">
+                ${canUpdate?`<button class="btn btn-warning btn-sm" onclick="editState.produk=${p.id};renderApp()">Edit</button>`:''}
+                ${canDelete?`<button class="btn btn-danger btn-sm" onclick="deleteProduk(${p.id})">Hapus</button>`:''}
+              </div></td>`:''}
+            </tr>`).join('')}</tbody>
+          </table></div>
+        </section>`;
+    }
+
+    function saveProduk(e) {
+      e.preventDefault();
+      const data = {
+        sku: document.getElementById('p-sku').value.trim(),
+        category_id: Number(document.getElementById('p-cat').value),
+        name: document.getElementById('p-name').value.trim(),
+        size: document.getElementById('p-size').value.trim(),
+        color: document.getElementById('p-color').value.trim(),
+        stock: Number(document.getElementById('p-stock').value),
+        buy_price: Number(document.getElementById('p-buy').value),
+        sell_price: Number(document.getElementById('p-sell').value),
+        description: document.getElementById('p-desc').value.trim()
+      };
+      if (editState.produk) {
+        const idx = state.products.findIndex(p => p.id === editState.produk);
+        if (idx >= 0) state.products[idx] = { ...state.products[idx], ...data };
+        editState.produk = null;
+        flash('success', 'Data produk berhasil diperbarui.');
+      } else {
+        state.products.unshift({ id: nextId(state.products), ...data });
+        flash('success', 'Produk baru berhasil ditambahkan.');
+      }
+      saveState();
+      renderApp();
+    }
+    function deleteProduk(id) {
+      if (!confirm('Hapus produk ini?')) return;
+      state.products = state.products.filter(p => p.id !== id);
+      saveState();
+      flash('success', 'Produk berhasil dihapus.');
+      renderApp();
+    }
+
+    function viewKategori() {
+      const ek = editState.kategori ? state.categories.find(c => c.id === editState.kategori) : null;
+      const canC = hasPerm('kategori.create'), canU = hasPerm('kategori.update'), canD = hasPerm('kategori.delete');
+      return `${(canC || (ek && canU)) ? `<section class="card">
+        <div class="card-header"><h2 class="card-title">${ek ? 'Edit Kategori' : 'Tambah Kategori Baru'}</h2>${ek?`<button class="btn btn-secondary btn-sm" onclick="editState.kategori=null;renderApp()">Batal</button>`:''}</div>
+        <form onsubmit="saveKategori(event)"><div class="form-grid">
+          <div class="form-group"><label>Kode Kategori *</label><input type="text" id="k-code" value="${esc(ek?.code||'')}" required></div>
+          <div class="form-group"><label>Nama Kategori *</label><input type="text" id="k-name" value="${esc(ek?.name||'')}" required></div>
+          <div class="form-group full"><label>Deskripsi</label><input type="text" id="k-desc" value="${esc(ek?.description||'')}"></div>
+        </div><button type="submit" class="btn btn-primary">${ek?'Simpan Perubahan':'Tambah Kategori'}</button></form>
+      </section>` : ''}
+      <section class="card">
+        <div class="card-header"><h2 class="card-title">Daftar Kategori (${state.categories.length})</h2></div>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Kode</th><th>Nama Kategori</th><th>Deskripsi</th><th class="num">Jumlah Produk</th><th>Aksi</th></tr></thead>
+          <tbody>${state.categories.map(c => {
+            const cnt = state.products.filter(p => Number(p.category_id) === c.id).length;
+            return `<tr>
+              <td><code>${esc(c.code)}</code></td><td><strong>${esc(c.name)}</strong></td><td>${esc(c.description)}</td>
+              <td class="num"><span class="badge badge-info">${cnt} SKU</span></td>
+              <td><div class="actions">
+                ${canU?`<button class="btn btn-warning btn-sm" onclick="editState.kategori=${c.id};renderApp()">Edit</button>`:''}
+                ${canD?`<button class="btn btn-danger btn-sm" onclick="deleteKategori(${c.id})">Hapus</button>`:''}
+              </div></td>
+            </tr>`;
+          }).join('')}</tbody>
+        </table></div>
+      </section>`;
+    }
+
+    function saveKategori(e) {
+      e.preventDefault();
+      const data = { code: document.getElementById('k-code').value.trim().toUpperCase(), name: document.getElementById('k-name').value.trim(), description: document.getElementById('k-desc').value.trim() };
+      if (editState.kategori) {
+        const idx = state.categories.findIndex(c => c.id === editState.kategori);
+        if (idx >= 0) state.categories[idx] = { ...state.categories[idx], ...data };
+        editState.kategori = null;
+        flash('success', 'Kategori diperbarui.');
+      } else {
+        state.categories.push({ id: nextId(state.categories), ...data });
+        flash('success', 'Kategori baru ditambahkan.');
+      }
+      saveState(); renderApp();
+    }
+    function deleteKategori(id) {
+      if (state.products.some(p => Number(p.category_id) === id)) return flash('danger', 'Kategori masih memiliki produk.');
+      if (!confirm('Hapus kategori ini?')) return;
+      state.categories = state.categories.filter(c => c.id !== id);
+      saveState(); flash('success', 'Kategori dihapus.'); renderApp();
+    }
+
+    function viewPelanggan() {
+      const ec = editState.pelanggan ? state.customers.find(c => c.id === editState.pelanggan) : null;
+      const canC = hasPerm('pelanggan.create'), canU = hasPerm('pelanggan.update'), canD = hasPerm('pelanggan.delete');
+      return `${(canC || (ec && canU)) ? `<section class="card">
+        <div class="card-header"><h2 class="card-title">${ec ? 'Edit Pelanggan' : 'Tambah Pelanggan Baru'}</h2>${ec?`<button class="btn btn-secondary btn-sm" onclick="editState.pelanggan=null;renderApp()">Batal</button>`:''}</div>
+        <form onsubmit="savePelanggan(event)"><div class="form-grid">
+          <div class="form-group"><label>Nama Lengkap *</label><input type="text" id="c-name" value="${esc(ec?.name||'')}" required></div>
+          <div class="form-group"><label>Status Member</label><select id="c-type">${['Reguler','Member','VIP'].map(t=>`<option ${ec?.member_type===t?'selected':''}>${t}</option>`).join('')}</select></div>
+          <div class="form-group"><label>Telepon / WA</label><input type="text" id="c-phone" value="${esc(ec?.phone||'')}"></div>
+          <div class="form-group"><label>Email</label><input type="email" id="c-email" value="${esc(ec?.email||'')}"></div>
+          <div class="form-group full"><label>Alamat</label><input type="text" id="c-addr" value="${esc(ec?.address||'')}"></div>
+        </div><button type="submit" class="btn btn-primary">${ec?'Simpan Perubahan':'Tambah Pelanggan'}</button></form>
+      </section>` : ''}
+      <section class="card">
+        <div class="card-header"><h2 class="card-title">Daftar Pelanggan (${state.customers.length})</h2></div>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Nama</th><th>Kontak</th><th>Alamat</th><th>Member</th><th class="num">Transaksi</th><th>Aksi</th></tr></thead>
+          <tbody>${state.customers.map(c => {
+            const cnt = state.sales.filter(s => Number(s.customer_id) === c.id).length;
+            return `<tr>
+              <td><strong>${esc(c.name)}</strong></td>
+              <td>${esc(c.phone)}<br><small class="text-muted">${esc(c.email||'-')}</small></td>
+              <td>${esc(c.address)}</td>
+              <td><span class="badge ${c.member_type==='VIP'?'badge-warning':(c.member_type==='Member'?'badge-primary':'badge-neutral')}">${esc(c.member_type)}</span></td>
+              <td class="num">${cnt}x</td>
+              <td><div class="actions">
+                ${canU?`<button class="btn btn-warning btn-sm" onclick="editState.pelanggan=${c.id};renderApp()">Edit</button>`:''}
+                ${canD?`<button class="btn btn-danger btn-sm" onclick="deletePelanggan(${c.id})">Hapus</button>`:''}
+              </div></td>
+            </tr>`;
+          }).join('')}</tbody>
+        </table></div>
+      </section>`;
+    }
+    function savePelanggan(e) {
+      e.preventDefault();
+      const data = { name: document.getElementById('c-name').value.trim(), member_type: document.getElementById('c-type').value, phone: document.getElementById('c-phone').value.trim(), email: document.getElementById('c-email').value.trim(), address: document.getElementById('c-addr').value.trim() };
+      if (editState.pelanggan) {
+        const idx = state.customers.findIndex(c => c.id === editState.pelanggan);
+        if (idx >= 0) state.customers[idx] = { ...state.customers[idx], ...data };
+        editState.pelanggan = null; flash('success', 'Pelanggan diperbarui.');
+      } else {
+        state.customers.push({ id: nextId(state.customers), ...data }); flash('success', 'Pelanggan baru ditambahkan.');
+      }
+      saveState(); renderApp();
+    }
+    function deletePelanggan(id) {
+      if (!confirm('Hapus pelanggan ini?')) return;
+      state.customers = state.customers.filter(c => c.id !== id);
+      saveState(); flash('success', 'Pelanggan dihapus.'); renderApp();
+    }
+
+    function viewTransaksi() {
+      const canC = hasPerm('transaksi.create'), canU = hasPerm('transaksi.update'), canD = hasPerm('transaksi.delete');
+      const avail = state.products.filter(p => p.stock > 0);
+      const calcSub = () => posRows.reduce((acc, r) => {
+        const p = prodById(r.product_id);
+        return acc + (p ? p.sell_price * (Number(r.qty) || 0) : 0);
+      }, 0);
+      const sub = calcSub();
+
+      return `${canC ? `<section class="card">
+        <div class="card-header"><h2 class="card-title">Input Transaksi Baru (Kasir)</h2><button class="btn btn-secondary btn-sm" onclick="posRows.push({product_id:'',qty:1});renderApp()">+ Tambah Baris Item</button></div>
+        <div class="table-wrap" style="margin-bottom:12px;"><table>
+          <thead><tr><th>Produk Distro</th><th style="width:95px;">Qty</th><th class="num">Harga Satuan</th><th class="num">Subtotal</th><th style="width:70px;">Hapus</th></tr></thead>
+          <tbody>${posRows.map((r, i) => {
+            const p = prodById(r.product_id);
+            const price = p ? p.sell_price : 0;
+            return `<tr>
+              <td><select onchange="posRows[${i}].product_id=this.value;renderApp()">
+                <option value="">-- Pilih Produk --</option>
+                ${avail.map(x => `<option value="${x.id}" ${Number(r.product_id)===x.id?'selected':''}>${esc(x.sku)} — ${esc(x.name)} (${esc(x.size)}) | Stok: ${x.stock}</option>`).join('')}
+              </select></td>
+              <td><input type="number" min="1" value="${r.qty}" oninput="posRows[${i}].qty=Math.max(1,Number(this.value)||1);updatePosSummary()"></td>
+              <td class="num">${rp(price)}</td>
+              <td class="num"><strong>${rp(price * r.qty)}</strong></td>
+              <td><button class="btn btn-danger btn-sm" onclick="if(posRows.length>1){posRows.splice(${i},1);renderApp();}">X</button></td>
+            </tr>`;
+          }).join('')}</tbody>
+        </table></div>
+        <div class="form-grid">
+          <div class="form-group"><label>Pelanggan</label><select id="t-cust">${state.customers.map(c=>`<option value="${c.id}">${esc(c.name)} (${esc(c.member_type)})</option>`).join('')}</select></div>
+          <div class="form-group"><label>Metode Pembayaran</label><select id="t-method"><option>Tunai</option><option>QRIS</option><option>Transfer</option><option>Debit</option></select></div>
+          <div class="form-group"><label>Diskon (Rp)</label><input type="number" id="t-disc" min="0" value="0" oninput="updatePosSummary()"></div>
+          <div class="form-group"><label>Jumlah Bayar (Rp)</label><input type="number" id="t-paid" min="0" value="${sub}" oninput="updatePosSummary()"></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:12px 16px;">
+          <div>Subtotal: <strong id="pos-sub">${rp(sub)}</strong> &nbsp;|&nbsp; Total Bayar: <strong id="pos-net" style="color:#0f766e;font-size:16px;">${rp(sub)}</strong> &nbsp;|&nbsp; Kembalian: <strong id="pos-chg">Rp 0</strong></div>
+          <button class="btn btn-primary" onclick="submitPos()">Simpan Transaksi</button>
+        </div>
+      </section>` : ''}
+      <section class="card">
+        <div class="card-header"><h2 class="card-title">Riwayat Transaksi (${state.sales.length})</h2></div>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Invoice</th><th>Tanggal</th><th>Pelanggan / Kasir</th><th class="num">Total</th><th>Metode</th><th>Status</th><th>Aksi</th></tr></thead>
+          <tbody>${[...state.sales].reverse().map(s => `<tr>
+            <td><strong>${esc(s.invoice_no)}</strong></td>
+            <td>${esc(s.sale_date)}</td>
+            <td>${esc(custById(s.customer_id).name)}<br><small class="text-muted">Kasir: ${esc(userById(s.user_id).name)}</small></td>
+            <td class="num"><strong>${rp(s.total)}</strong></td>
+            <td>${esc(s.payment_method)}</td>
+            <td>${canU ? `<select onchange="updateSaleStatus(${s.id},this.value)" style="padding:4px 6px;font-size:12px;">${['Selesai','Pending','Batal'].map(st=>`<option ${s.status===st?'selected':''}>${st}</option>`).join('')}</select>` : `<span class="badge badge-neutral">${esc(s.status)}</span>`}</td>
+            <td><div class="actions">
+              <button class="btn btn-secondary btn-sm" onclick="openReceipt(${s.id})">Struk</button>
+              ${canD?`<button class="btn btn-danger btn-sm" onclick="deleteSale(${s.id})">Hapus</button>`:''}
+            </div></td>
+          </tr>`).join('')}</tbody>
+        </table></div>
+      </section>`;
+    }
+
+    function updatePosSummary() {
+      const sub = posRows.reduce((acc, r) => {
+        const p = prodById(r.product_id);
+        return acc + (p ? p.sell_price * (Number(r.qty) || 0) : 0);
+      }, 0);
+      const disc = Number(document.getElementById('t-disc')?.value || 0);
+      const net = Math.max(0, sub - disc);
+      const paid = Number(document.getElementById('t-paid')?.value || 0);
+      if (document.getElementById('pos-sub')) document.getElementById('pos-sub').textContent = rp(sub);
+      if (document.getElementById('pos-net')) document.getElementById('pos-net').textContent = rp(net);
+      if (document.getElementById('pos-chg')) document.getElementById('pos-chg').textContent = rp(Math.max(0, paid - net));
+    }
+
+    function submitPos() {
+      const valid = posRows.filter(r => r.product_id && r.qty > 0);
+      if (!valid.length) return flash('danger', 'Pilih minimal 1 produk.');
+      const items = [];
+      let sub = 0;
+      for (const r of valid) {
+        const p = prodById(r.product_id);
+        if (!p || p.stock < r.qty) return flash('danger', 'Stok ' + (p ? p.name : 'produk') + ' tidak mencukupi.');
+        items.push({ product_id: p.id, qty: r.qty, unit_price: p.sell_price });
+        sub += p.sell_price * r.qty;
+      }
+      const disc = Number(document.getElementById('t-disc').value || 0);
+      const paid = Number(document.getElementById('t-paid').value || 0);
+      const total = Math.max(0, sub - disc);
+      const change = Math.max(0, paid - total);
+      const status = paid >= total ? 'Selesai' : 'Pending';
+      const now = new Date();
+      const dt = now.toISOString().slice(0, 10) + ' ' + now.toTimeString().slice(0, 5);
+      const seq = String(state.sales.length + 1).padStart(3, '0');
+      const inv = 'INV-' + now.toISOString().slice(0, 10).replace(/-/g, '') + '-' + seq;
+
+      items.forEach(it => { const p = prodById(it.product_id); if (p) p.stock -= it.qty; });
+      state.sales.push({
+        id: nextId(state.sales), invoice_no: inv, sale_date: dt,
+        customer_id: Number(document.getElementById('t-cust').value), user_id: currentUser.id,
+        subtotal: sub, discount: disc, total, paid_amount: paid, change_amount: change,
+        payment_method: document.getElementById('t-method').value, status, items
+      });
+      posRows = [{ product_id: '', qty: 1 }];
+      saveState(); flash('success', `Transaksi ${inv} berhasil disimpan & stok diperbarui.`); renderApp();
+    }
+
+    function updateSaleStatus(id, st) {
+      const s = state.sales.find(x => x.id === id);
+      if (s) { s.status = st; saveState(); flash('success', 'Status transaksi diperbarui.'); renderApp(); }
+    }
+    function deleteSale(id) {
+      if (!confirm('Hapus transaksi ini?')) return;
+      state.sales = state.sales.filter(s => s.id !== id);
+      saveState(); flash('success', 'Transaksi dihapus.'); renderApp();
+    }
+
+    function openReceipt(id) {
+      const s = state.sales.find(x => x.id === id);
+      if (!s) return;
+      document.getElementById('receipt-content').innerHTML = `
+        <div style="text-align:center;">
+          <strong style="font-size:15px;">DISTROKU</strong><br>Sistem Informasi Penjualan Distro<br>Tangerang Selatan, Banten
+        </div>
+        <div class="receipt-line"></div>
+        <div>No: ${esc(s.invoice_no)}</div>
+        <div>Tgl: ${esc(s.sale_date)}</div>
+        <div>Kasir: ${esc(userById(s.user_id).name)}</div>
+        <div>Pembeli: ${esc(custById(s.customer_id).name)}</div>
+        <div class="receipt-line"></div>
+        ${(s.items||[]).map(it => {
+          const p = prodById(it.product_id) || { name: 'Produk', size: '' };
+          return `<div>${esc(p.name)} (${esc(p.size)})</div><div style="display:flex;justify-content:space-between;"><span>${it.qty} x ${rp(it.unit_price)}</span><span>${rp(it.qty*it.unit_price)}</span></div>`;
+        }).join('')}
+        <div class="receipt-line"></div>
+        <div style="display:flex;justify-content:space-between;"><span>Subtotal</span><span>${rp(s.subtotal)}</span></div>
+        <div style="display:flex;justify-content:space-between;"><span>Diskon</span><span>-${rp(s.discount)}</span></div>
+        <div style="display:flex;justify-content:space-between;font-weight:bold;"><span>Total</span><span>${rp(s.total)}</span></div>
+        <div style="display:flex;justify-content:space-between;"><span>Bayar (${esc(s.payment_method)})</span><span>${rp(s.paid_amount)}</span></div>
+        <div style="display:flex;justify-content:space-between;"><span>Kembalian</span><span>${rp(s.change_amount)}</span></div>
+        <div class="receipt-line"></div>
+        <div style="text-align:center;">Terima kasih telah berbelanja!<br>Status: ${esc(s.status)}</div>
+        <div style="display:flex;gap:8px;justify-content:center;margin-top:14px;">
+          <button class="btn btn-primary btn-sm" onclick="window.print()">Cetak</button>
+          <button class="btn btn-secondary btn-sm" onclick="closeReceipt()">Tutup</button>
+        </div>`;
+      document.getElementById('receipt-modal').classList.remove('hidden');
+    }
+    function closeReceipt() { document.getElementById('receipt-modal').classList.add('hidden'); }
+
+    function viewLaporan() {
+      const rows = state.sales.filter(s => {
+        const d = s.sale_date.slice(0, 10);
+        return d >= reportFilter.from && d <= reportFilter.to;
+      });
+      const done = rows.filter(r => r.status === 'Selesai');
+      const omzet = done.reduce((a, b) => a + Number(b.total), 0);
+      return `<section class="card">
+        <div class="card-header"><h2 class="card-title">Filter Laporan Periode</h2><button class="btn btn-primary btn-sm" onclick="exportCsv()">Export CSV</button></div>
+        <div class="filter-bar">
+          <div class="form-group"><label>Dari Tanggal</label><input type="date" value="${reportFilter.from}" onchange="reportFilter.from=this.value;renderApp()"></div>
+          <div class="form-group"><label>Sampai Tanggal</label><input type="date" value="${reportFilter.to}" onchange="reportFilter.to=this.value;renderApp()"></div>
+        </div>
+        <div class="kpi-grid" style="grid-template-columns:repeat(2,1fr);margin-top:10px;">
+          <div class="kpi-card" style="box-shadow:none;background:#f8fafc;"><div class="kpi-label">Total Omzet Selesai</div><div class="kpi-value" style="color:#0f766e;">${rp(omzet)}</div></div>
+          <div class="kpi-card" style="box-shadow:none;background:#f8fafc;"><div class="kpi-label">Jumlah Transaksi Selesai</div><div class="kpi-value">${done.length} dari ${rows.length}</div></div>
+        </div>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Invoice</th><th>Tanggal</th><th>Pelanggan</th><th>Metode</th><th class="num">Diskon</th><th class="num">Total</th><th>Status</th></tr></thead>
+          <tbody>${rows.map(r => `<tr>
+            <td><strong>${esc(r.invoice_no)}</strong></td><td>${esc(r.sale_date)}</td><td>${esc(custById(r.customer_id).name)}</td>
+            <td>${esc(r.payment_method)}</td><td class="num">${rp(r.discount)}</td><td class="num"><strong>${rp(r.total)}</strong></td>
+            <td><span class="badge ${r.status==='Selesai'?'badge-success':(r.status==='Pending'?'badge-warning':'badge-danger')}">${esc(r.status)}</span></td>
+          </tr>`).join('')}</tbody>
+        </table></div>
+      </section>`;
+    }
+
+    function exportCsv() {
+      const rows = state.sales.filter(s => s.sale_date.slice(0,10) >= reportFilter.from && s.sale_date.slice(0,10) <= reportFilter.to);
+      let csv = 'Invoice,Tanggal,Pelanggan,Kasir,Metode,Subtotal,Diskon,Total,Status\n';
+      rows.forEach(r => {
+        csv += `"${r.invoice_no}","${r.sale_date}","${custById(r.customer_id).name}","${userById(r.user_id).name}","${r.payment_method}",${r.subtotal},${r.discount},${r.total},"${r.status}"\n`;
+      });
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `laporan_penjualan_${reportFilter.from}_${reportFilter.to}.csv`;
+      a.click();
+    }
+
+    function viewUsers() {
+      const eu = editState.user ? state.users.find(u => u.id === editState.user) : null;
+      return `<section class="card">
+        <div class="card-header"><h2 class="card-title">${eu?'Edit Pengguna':'Tambah Pengguna Baru'}</h2>${eu?`<button class="btn btn-secondary btn-sm" onclick="editState.user=null;renderApp()">Batal</button>`:''}</div>
+        <form onsubmit="saveUser(event)"><div class="form-grid">
+          <div class="form-group"><label>Nama Lengkap *</label><input type="text" id="u-name" value="${esc(eu?.name||'')}" required></div>
+          <div class="form-group"><label>Username *</label><input type="text" id="u-user" value="${esc(eu?.username||'')}" required></div>
+          <div class="form-group"><label>Email *</label><input type="email" id="u-email" value="${esc(eu?.email||'')}" required></div>
+          <div class="form-group"><label>Role (RBAC) *</label><select id="u-role">${state.roles.map(r=>`<option value="${r.id}" ${eu && Number(eu.role_id)===r.id?'selected':''}>${esc(r.name)}</option>`).join('')}</select></div>
+          <div class="form-group"><label>Password ${eu?'(kosongkan jika tetap)':'*'}</label><input type="password" id="u-pass" ${eu?'':'required'}></div>
+          <div class="form-group" style="display:flex;align-items:center;gap:8px;padding-top:22px;"><input type="checkbox" id="u-act" class="switch-check" ${eu?(eu.is_active?'checked':''):'checked'}><label for="u-act" style="margin:0;">Akun Aktif</label></div>
+        </div><button type="submit" class="btn btn-primary">${eu?'Simpan Perubahan':'Tambah Pengguna'}</button></form>
+      </section>
+      <section class="card">
+        <div class="card-header"><h2 class="card-title">Daftar Pengguna (${state.users.length})</h2></div>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Nama</th><th>Username</th><th>Email</th><th>Role</th><th>Status</th><th>Aksi</th></tr></thead>
+          <tbody>${state.users.map(u => `<tr>
+            <td><strong>${esc(u.name)}</strong></td><td><code>${esc(u.username)}</code></td><td>${esc(u.email)}</td>
+            <td><span class="badge badge-primary">${esc(roleById(u.role_id).name)}</span></td>
+            <td><span class="badge ${u.is_active?'badge-success':'badge-danger'}">${u.is_active?'Aktif':'Nonaktif'}</span></td>
+            <td><div class="actions">
+              <button class="btn btn-warning btn-sm" onclick="editState.user=${u.id};renderApp()">Edit</button>
+              ${u.id!==currentUser.id?`<button class="btn btn-danger btn-sm" onclick="deleteUser(${u.id})">Hapus</button>`:''}
+            </div></td>
+          </tr>`).join('')}</tbody>
+        </table></div>
+      </section>`;
+    }
+    function saveUser(e) {
+      e.preventDefault();
+      const pass = document.getElementById('u-pass').value;
+      const data = { name: document.getElementById('u-name').value.trim(), username: document.getElementById('u-user').value.trim(), email: document.getElementById('u-email').value.trim(), role_id: Number(document.getElementById('u-role').value), is_active: document.getElementById('u-act').checked };
+      if (editState.user) {
+        const idx = state.users.findIndex(u => u.id === editState.user);
+        if (idx >= 0) state.users[idx] = { ...state.users[idx], ...data, password: pass || state.users[idx].password };
+        editState.user = null; flash('success', 'Pengguna diperbarui.');
+      } else {
+        state.users.push({ id: nextId(state.users), ...data, password: pass }); flash('success', 'Pengguna baru ditambahkan.');
+      }
+      saveState(); renderApp();
+    }
+    function deleteUser(id) {
+      if (!confirm('Hapus pengguna ini?')) return;
+      state.users = state.users.filter(u => u.id !== id);
+      saveState(); flash('success', 'Pengguna dihapus.'); renderApp();
+    }
+
+    function viewRbac() {
+      return `<section class="card">
+        <div class="card-header"><h2 class="card-title">Tambah Role Kustom</h2></div>
+        <form onsubmit="addRole(event)" class="filter-bar">
+          <div class="form-group"><label>Nama Role *</label><input type="text" id="r-name" placeholder="Contoh: Supervisor" required></div>
+          <div class="form-group" style="flex:1;"><label>Deskripsi</label><input type="text" id="r-desc" placeholder="Tanggung jawab role..."></div>
+          <button type="submit" class="btn btn-primary">Tambah Role</button>
+        </form>
+        <div class="table-wrap" style="margin-top:12px;"><table>
+          <thead><tr><th>Role</th><th>Slug</th><th>Deskripsi</th><th class="num">User</th><th>Aksi</th></tr></thead>
+          <tbody>${state.roles.map(r => `<tr>
+            <td><strong>${esc(r.name)}</strong> ${r.is_system?'<span class="badge badge-info">Sistem</span>':'<span class="badge badge-neutral">Kustom</span>'}</td>
+            <td><code>${esc(r.slug)}</code></td><td>${esc(r.description)}</td>
+            <td class="num">${state.users.filter(u=>u.role_id===r.id).length} user</td>
+            <td>${r.is_system?'<span class="text-muted">Dilindungi</span>':`<button class="btn btn-danger btn-sm" onclick="deleteRole(${r.id})">Hapus</button>`}</td>
+          </tr>`).join('')}</tbody>
+        </table></div>
+      </section>
+      <section class="card">
+        <div class="card-header"><h2 class="card-title">Matriks Hak Akses (Role &times; Permission)</h2><span class="text-muted" style="font-size:12px;">Perubahan langsung berlaku saat dicentang.</span></div>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Modul</th><th>Kode Izin</th><th>Keterangan</th>${state.roles.map(r=>`<th class="perm-cell">${esc(r.name)}</th>`).join('')}</tr></thead>
+          <tbody>${state.permissions.map(p => `<tr>
+            <td><span class="badge badge-neutral">${esc(p.module)}</span></td>
+            <td><code>${esc(p.code)}</code></td><td>${esc(p.label)}</td>
+            ${state.roles.map(r => {
+              const checked = (state.rolePermissions[r.id] || []).includes(p.id);
+              const lock = r.slug === 'admin' && p.code === 'rbac.manage';
+              return `<td class="perm-cell"><input type="checkbox" class="switch-check" ${checked?'checked':''} ${lock?'disabled':''} onchange="togglePerm(${r.id},${p.id},this.checked)"></td>`;
+            }).join('')}
+          </tr>`).join('')}</tbody>
+        </table></div>
+      </section>`;
+    }
+
+    function addRole(e) {
+      e.preventDefault();
+      const name = document.getElementById('r-name').value.trim();
+      const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, '_');
+      const desc = document.getElementById('r-desc').value.trim();
+      const id = nextId(state.roles);
+      state.roles.push({ id, slug, name, description: desc, is_system: false });
+      state.rolePermissions[id] = [1];
+      saveState(); flash('success', `Role "${name}" berhasil ditambahkan.`); renderApp();
+    }
+    function deleteRole(id) {
+      if (state.users.some(u => u.role_id === id)) return flash('danger', 'Role masih dipakai oleh pengguna.');
+      state.roles = state.roles.filter(r => r.id !== id);
+      delete state.rolePermissions[id];
+      saveState(); flash('success', 'Role kustom dihapus.'); renderApp();
+    }
+    function togglePerm(roleId, permId, on) {
+      const list = new Set(state.rolePermissions[roleId] || []);
+      if (on) list.add(permId); else list.delete(permId);
+      state.rolePermissions[roleId] = [...list];
+      saveState();
+      flash('success', 'Matriks RBAC diperbarui.');
+      renderSidebar();
+    }
+  </script>
+</body>
+</html>
